@@ -253,7 +253,7 @@ class RoleAssignmentIntegrationTest extends BaseTest {
         List<RoleConfigRole> roleConfigRoles = mapper.readValue(response, new TypeReference<>() {
         });
 
-        assertEquals(287, roleConfigRoles.size());
+        assertEquals(288, roleConfigRoles.size());
         assertThat(roleConfigRoles, containsInAnyOrder(
             roleMatcher("allocated-admin-caseworker", RoleCategory.ADMIN, RoleType.CASE, true),
             roleMatcher("allocated-administrator", RoleCategory.ADMIN, RoleType.CASE, true),
@@ -403,6 +403,7 @@ class RoleAssignmentIntegrationTest extends BaseTest {
             roleMatcher("hearing-viewer", RoleCategory.LEGAL_OPERATIONS, RoleType.ORGANISATION, false),
             roleMatcher("hearing-viewer", RoleCategory.ADMIN, RoleType.ORGANISATION, false),
             roleMatcher("hearing-viewer", RoleCategory.CTSC, RoleType.ORGANISATION, false),
+            roleMatcher("hearing-viewer", RoleCategory.ENFORCEMENT, RoleType.ORGANISATION, false),
             roleMatcher("hmcts-admin", RoleCategory.ADMIN, RoleType.ORGANISATION, false),
             roleMatcher("hmcts-ctsc", RoleCategory.CTSC, RoleType.ORGANISATION, false),
             roleMatcher("hmcts-enforcement", RoleCategory.ENFORCEMENT, RoleType.ORGANISATION, false),
