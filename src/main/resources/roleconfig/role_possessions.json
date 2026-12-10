@@ -1,8 +1,8 @@
 [
   {
     "name": "bailiff-admin",
-    "label": "Baliff Admin",
-    "description": "Baliff admin role for admin users",
+    "label": "Bailiff Admin",
+    "description": "Bailiff admin role for admin users",
     "category": "ADMIN",
     "substantive": true,
     "type": "ORGANISATION",
@@ -105,6 +105,76 @@
           },
           "caseId": {
             "mandatory": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "bailiff",
+    "label": "Bailiff",
+    "description": "Bailiff role for enforcement users",
+    "category": "ENFORCEMENT",
+    "substantive": true,
+    "type": "ORGANISATION",
+    "patterns": [
+      {
+        "roleType": {
+          "mandatory": true,
+          "values": ["ORGANISATION"]
+        },
+        "grantType": {
+          "mandatory": true,
+          "values": ["STANDARD"]
+        },
+        "classification": {
+          "mandatory": true,
+          "values": ["PUBLIC"]
+        },
+        "attributes": {
+          "primaryLocation": {
+            "mandatory": true
+          },
+          "jurisdiction": {
+            "mandatory": true,
+            "values": [
+              "PCS"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "bailiff-manager",
+    "label": "Bailiff Manager",
+    "description": "Bailiff manager role for users who manage bailiffs",
+    "category": "ENFORCEMENT",
+    "substantive": true,
+    "type": "ORGANISATION",
+    "patterns": [
+      {
+        "roleType": {
+          "mandatory": true,
+          "values": ["ORGANISATION"]
+        },
+        "grantType": {
+          "mandatory": true,
+          "values": ["STANDARD"]
+        },
+        "classification": {
+          "mandatory": true,
+          "values": ["PUBLIC"]
+        },
+        "attributes": {
+          "primaryLocation": {
+            "mandatory": true
+          },
+          "jurisdiction": {
+            "mandatory": true,
+            "values": [
+              "PCS"
+            ]
           }
         }
       }
