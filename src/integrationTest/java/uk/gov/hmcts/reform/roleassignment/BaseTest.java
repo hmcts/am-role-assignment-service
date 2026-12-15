@@ -117,7 +117,9 @@ public abstract class BaseTest {
 
             TestPropertySourceUtils.addInlinedPropertiesToEnvironment(
                 applicationContext,
-                "wiremock.server.port=" + WIRE_MOCK_SERVER.port()
+                "wiremock.server.port=" + WIRE_MOCK_SERVER.port(),
+                // Belt-and-braces with application-itest.yaml for CONCURRENTLY index migrations.
+                "spring.flyway.postgresql.transactional-lock=false"
             );
 
             try {

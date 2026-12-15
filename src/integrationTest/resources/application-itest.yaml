@@ -5,6 +5,11 @@ spring:
   datasource:
     username: ~
     password: ~
+  # Required for V1_6/V1_7 CREATE INDEX CONCURRENTLY — Flyway transactional advisory
+  # locks hang indefinitely on embedded Postgres (otj-pg-embedded docs + Flyway #3508).
+  flyway:
+    postgresql:
+      transactional-lock: false
   security:
     oauth2:
       client:
