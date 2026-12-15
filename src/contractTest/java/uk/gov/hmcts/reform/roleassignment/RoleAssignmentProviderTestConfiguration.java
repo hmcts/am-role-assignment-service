@@ -8,7 +8,6 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import uk.gov.hmcts.reform.roleassignment.config.EnvironmentConfiguration;
 import uk.gov.hmcts.reform.roleassignment.domain.service.common.ParseRequestService;
 import uk.gov.hmcts.reform.roleassignment.domain.service.common.PersistenceService;
@@ -29,8 +28,13 @@ import static org.mockito.Mockito.when;
 @TestConfiguration
 public class RoleAssignmentProviderTestConfiguration {
 
-    @MockitoBean
-    private PersistenceService persistenceService;
+    private final KieServices kieServices = KieServices.Factory.get();
+
+    @Bean
+    @Primary
+    public PersistenceService persistenceService() {
+        return Mockito.mock(PersistenceService.class);
+    }
 
     @Bean
     @Primary
@@ -38,8 +42,11 @@ public class RoleAssignmentProviderTestConfiguration {
         return new PrepareResponseService();
     }
 
-    @MockitoBean
-    private CorrelationInterceptorUtil correlationInterceptorUtil;
+    @Bean
+    @Primary
+    public CorrelationInterceptorUtil correlationInterceptorUtil() {
+        return Mockito.mock(CorrelationInterceptorUtil.class);
+    }
 
     @Bean
     @Primary
@@ -47,41 +54,50 @@ public class RoleAssignmentProviderTestConfiguration {
         return new ParseRequestService();
     }
 
-    private KieServices kieServices = KieServices.Factory.get();
-
     @Bean
     public KieContainer kieContainer() {
         return kieServices.getKieClasspathContainer();
     }
 
-    @MockitoBean
-    SecurityUtils securityUtils;
-
-
     @Bean
-    public StatelessKieSession getStatelessKieSession() {
-        return kieContainer().newStatelessKieSession("role-assignment-validation-session");
+    @Primary
+    public SecurityUtils securityUtils() {
+        return Mockito.mock(SecurityUtils.class);
     }
 
-    @MockitoBean
-    private DataStoreApi dataStoreApi;
-
-    @MockitoBean
-    private CacheManager cacheManager;
+    @Bean
+    public StatelessKieSession getStatelessKieSession(KieContainer kieContainer) {
+        return kieContainer.newStatelessKieSession("role-assignment-validation-session");
+    }
 
     @Bean
     @Primary
-    public RetrieveDataService getRetrieveDataService() {
+    public DataStoreApi dataStoreApi() {
+        return Mockito.mock(DataStoreApi.class);
+    }
+
+    @Bean
+    @Primary
+    public CacheManager cacheManager() {
+        return Mockito.mock(CacheManager.class);
+    }
+
+    @Bean
+    @Primary
+    public RetrieveDataService getRetrieveDataService(DataStoreApi dataStoreApi, CacheManager cacheManager) {
         return new RetrieveDataService(dataStoreApi, cacheManager);
     }
 
     @Bean
     @Primary
-    public ValidationModelService getValidationModelService() {
-        return new ValidationModelService(getStatelessKieSession(),
-                                          getRetrieveDataService(),
+    public ValidationModelService getValidationModelService(StatelessKieSession statelessKieSession,
+                                                            RetrieveDataService retrieveDataService,
+                                                            PersistenceService persistenceService,
+                                                            EnvironmentConfiguration environmentConfiguration) {
+        return new ValidationModelService(statelessKieSession,
+                                          retrieveDataService,
                                           persistenceService,
-                                          getEnvironmentConfiguration());
+                                          environmentConfiguration);
     }
 
     @Bean
@@ -92,30 +108,39 @@ public class RoleAssignmentProviderTestConfiguration {
 
     @Bean
     @Primary
-    public RetrieveRoleAssignmentOrchestrator getListOfRoles() {
-        return new RetrieveRoleAssignmentOrchestrator(persistenceService, getPrepareResponseService());
+    public RetrieveRoleAssignmentOrchestrator getListOfRoles(PersistenceService persistenceService,
+                                                             PrepareResponseService prepareResponseService) {
+        return new RetrieveRoleAssignmentOrchestrator(persistenceService, prepareResponseService);
     }
 
     @Bean
     @Primary
-    public CreateRoleAssignmentOrchestrator createRoleAssignment() {
-        return new CreateRoleAssignmentOrchestrator(getParseRequestService(), getPrepareResponseService(),
-                                                    persistenceService, getValidationModelService(),
-                                                    getPersistenceUtil()
+    public CreateRoleAssignmentOrchestrator createRoleAssignment(ParseRequestService parseRequestService,
+                                                                 PrepareResponseService prepareResponseService,
+                                                                 PersistenceService persistenceService,
+                                                                 ValidationModelService validationModelService,
+                                                                 PersistenceUtil persistenceUtil) {
+        return new CreateRoleAssignmentOrchestrator(parseRequestService, prepareResponseService,
+                                                    persistenceService, validationModelService,
+                                                    persistenceUtil
         );
     }
 
     @Bean
     @Primary
-    public QueryRoleAssignmentOrchestrator retrieveRoleAssignmentsByQueryRequest() {
+    public QueryRoleAssignmentOrchestrator retrieveRoleAssignmentsByQueryRequest(
+        PersistenceService persistenceService) {
         return new QueryRoleAssignmentOrchestrator(persistenceService);
     }
 
     @Bean
     @Primary
-    public DeleteRoleAssignmentOrchestrator deleteRoleAssignment() {
-        return new DeleteRoleAssignmentOrchestrator(persistenceService, getParseRequestService(),
-                                                    getValidationModelService(), getPersistenceUtil()
+    public DeleteRoleAssignmentOrchestrator deleteRoleAssignment(PersistenceService persistenceService,
+                                                                 ParseRequestService parseRequestService,
+                                                                 ValidationModelService validationModelService,
+                                                                 PersistenceUtil persistenceUtil) {
+        return new DeleteRoleAssignmentOrchestrator(persistenceService, parseRequestService,
+                                                    validationModelService, persistenceUtil
         );
     }
 
