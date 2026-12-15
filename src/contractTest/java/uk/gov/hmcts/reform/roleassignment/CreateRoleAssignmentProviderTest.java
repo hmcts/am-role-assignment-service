@@ -2,7 +2,6 @@ package uk.gov.hmcts.reform.roleassignment;
 
 import au.com.dius.pact.provider.junit5.PactVerificationContext;
 import au.com.dius.pact.provider.junit5.PactVerificationInvocationContextProvider;
-import au.com.dius.pact.provider.junitsupport.IgnoreNoPactsToVerify;
 import au.com.dius.pact.provider.junitsupport.Provider;
 import au.com.dius.pact.provider.junitsupport.State;
 import au.com.dius.pact.provider.junitsupport.loader.PactBroker;
@@ -12,9 +11,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestTemplate;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Import;
-import org.springframework.test.context.TestPropertySource;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import tools.jackson.databind.JsonNode;
 import uk.gov.hmcts.reform.roleassignment.controller.endpoints.CreateAssignmentController;
 import uk.gov.hmcts.reform.roleassignment.data.RequestEntity;
@@ -26,12 +22,8 @@ import uk.gov.hmcts.reform.roleassignment.domain.model.enums.FeatureFlagEnum;
 import uk.gov.hmcts.reform.roleassignment.domain.model.enums.RoleCategory;
 import uk.gov.hmcts.reform.roleassignment.domain.model.enums.RoleType;
 import uk.gov.hmcts.reform.roleassignment.domain.model.enums.Status;
-import uk.gov.hmcts.reform.roleassignment.domain.service.common.PersistenceService;
 import uk.gov.hmcts.reform.roleassignment.domain.service.createroles.CreateRoleAssignmentOrchestrator;
-import uk.gov.hmcts.reform.roleassignment.feignclients.DataStoreApi;
-import uk.gov.hmcts.reform.roleassignment.util.CorrelationInterceptorUtil;
 import uk.gov.hmcts.reform.roleassignment.util.JacksonUtils;
-import uk.gov.hmcts.reform.roleassignment.util.SecurityUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -46,32 +38,14 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
 import static uk.gov.hmcts.reform.roleassignment.helper.TestDataBuilder.buildAttributesFromFile;
 
-@ExtendWith(SpringExtension.class)
 @Provider("am_roleAssignment_createAssignment")
 @PactBroker(scheme = "${PACT_BROKER_SCHEME:http}",
     host = "${PACT_BROKER_URL:localhost}", port = "${PACT_BROKER_PORT:9292}", consumerVersionSelectors = {
         @VersionSelector(tag = "master")})
-@TestPropertySource(properties = {"org.request.byPassOrgDroolRule=true", "roleassignment.query.size=20",
-    "spring.cache.type=none", "ras.environment=pr", "roleassignment.query.sizeinternal=100"})
-@Import(RoleAssignmentProviderTestConfiguration.class)
-@IgnoreNoPactsToVerify
-public class CreateRoleAssignmentProviderTest {
-
-    @Autowired
-    private PersistenceService persistenceService;
-
-    @Autowired
-    private SecurityUtils securityUtils;
-
-    @Autowired
-    private CorrelationInterceptorUtil correlationInterceptorUtil;
+public class CreateRoleAssignmentProviderTest extends AbstractRoleAssignmentProviderTest {
 
     @Autowired
     private CreateRoleAssignmentOrchestrator createRoleAssignmentOrchestrator;
-
-    @Autowired
-    private DataStoreApi dataStoreApi;
-
 
     @TestTemplate
     @ExtendWith(PactVerificationInvocationContextProvider.class)

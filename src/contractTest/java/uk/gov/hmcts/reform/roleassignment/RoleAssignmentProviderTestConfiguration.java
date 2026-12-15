@@ -19,9 +19,7 @@ import uk.gov.hmcts.reform.roleassignment.domain.service.deleteroles.DeleteRoleA
 import uk.gov.hmcts.reform.roleassignment.domain.service.getroles.RetrieveRoleAssignmentOrchestrator;
 import uk.gov.hmcts.reform.roleassignment.domain.service.queryroles.QueryRoleAssignmentOrchestrator;
 import uk.gov.hmcts.reform.roleassignment.feignclients.DataStoreApi;
-import uk.gov.hmcts.reform.roleassignment.util.CorrelationInterceptorUtil;
 import uk.gov.hmcts.reform.roleassignment.util.PersistenceUtil;
-import uk.gov.hmcts.reform.roleassignment.util.SecurityUtils;
 
 import static org.mockito.Mockito.when;
 
@@ -32,20 +30,8 @@ public class RoleAssignmentProviderTestConfiguration {
 
     @Bean
     @Primary
-    public PersistenceService persistenceService() {
-        return Mockito.mock(PersistenceService.class);
-    }
-
-    @Bean
-    @Primary
     public PrepareResponseService getPrepareResponseService() {
         return new PrepareResponseService();
-    }
-
-    @Bean
-    @Primary
-    public CorrelationInterceptorUtil correlationInterceptorUtil() {
-        return Mockito.mock(CorrelationInterceptorUtil.class);
     }
 
     @Bean
@@ -60,26 +46,8 @@ public class RoleAssignmentProviderTestConfiguration {
     }
 
     @Bean
-    @Primary
-    public SecurityUtils securityUtils() {
-        return Mockito.mock(SecurityUtils.class);
-    }
-
-    @Bean
     public StatelessKieSession getStatelessKieSession(KieContainer kieContainer) {
         return kieContainer.newStatelessKieSession("role-assignment-validation-session");
-    }
-
-    @Bean
-    @Primary
-    public DataStoreApi dataStoreApi() {
-        return Mockito.mock(DataStoreApi.class);
-    }
-
-    @Bean
-    @Primary
-    public CacheManager cacheManager() {
-        return Mockito.mock(CacheManager.class);
     }
 
     @Bean
