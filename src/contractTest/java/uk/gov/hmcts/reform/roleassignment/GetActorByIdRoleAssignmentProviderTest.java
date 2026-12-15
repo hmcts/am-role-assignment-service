@@ -6,7 +6,6 @@ import au.com.dius.pact.provider.junitsupport.Provider;
 import au.com.dius.pact.provider.junitsupport.State;
 import au.com.dius.pact.provider.junitsupport.loader.PactBroker;
 import au.com.dius.pact.provider.junitsupport.loader.VersionSelector;
-import au.com.dius.pact.provider.spring.spring7.Spring7MockMvcTestTarget;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestTemplate;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -42,13 +41,11 @@ public class GetActorByIdRoleAssignmentProviderTest extends AbstractRoleAssignme
 
     @BeforeEach
     void before(PactVerificationContext context) {
-        Spring7MockMvcTestTarget testTarget = new Spring7MockMvcTestTarget();
         //System.getProperties().setProperty("pact.verifier.publishResults", "true");
-        testTarget.setControllers(new GetAssignmentController(
-            retrieveRoleAssignmentServiceMock
-        ));
         if (context != null) {
-            context.setTarget(testTarget);
+            context.setTarget(pactMockMvcTarget(new GetAssignmentController(
+                retrieveRoleAssignmentServiceMock
+            )));
         }
 
     }

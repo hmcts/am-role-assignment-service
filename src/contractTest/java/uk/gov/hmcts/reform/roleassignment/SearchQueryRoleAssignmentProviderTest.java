@@ -6,15 +6,16 @@ import au.com.dius.pact.provider.junitsupport.Provider;
 import au.com.dius.pact.provider.junitsupport.State;
 import au.com.dius.pact.provider.junitsupport.loader.PactBroker;
 import au.com.dius.pact.provider.junitsupport.loader.VersionSelector;
-import au.com.dius.pact.provider.spring.spring7.Spring7MockMvcTestTarget;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestTemplate;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import uk.gov.hmcts.reform.roleassignment.controller.endpoints.GetAssignmentController;
 import uk.gov.hmcts.reform.roleassignment.controller.endpoints.QueryAssignmentController;
 import uk.gov.hmcts.reform.roleassignment.domain.model.Assignment;
 import uk.gov.hmcts.reform.roleassignment.domain.model.enums.RoleType;
 import uk.gov.hmcts.reform.roleassignment.domain.model.enums.Status;
+import uk.gov.hmcts.reform.roleassignment.domain.service.getroles.RetrieveRoleAssignmentOrchestrator;
 import uk.gov.hmcts.reform.roleassignment.domain.service.queryroles.QueryRoleAssignmentOrchestrator;
 import uk.gov.hmcts.reform.roleassignment.helper.TestDataBuilder;
 
@@ -36,6 +37,9 @@ public class SearchQueryRoleAssignmentProviderTest extends AbstractRoleAssignmen
     @Autowired
     private QueryRoleAssignmentOrchestrator queryRoleAssignmentOrchestrator;
 
+    @Autowired
+    private RetrieveRoleAssignmentOrchestrator retrieveRoleAssignmentOrchestrator;
+
     @TestTemplate
     @ExtendWith(PactVerificationInvocationContextProvider.class)
     void pactVerificationTestTemplate(PactVerificationContext context) {
@@ -46,13 +50,13 @@ public class SearchQueryRoleAssignmentProviderTest extends AbstractRoleAssignmen
 
     @BeforeEach
     void before(PactVerificationContext context) {
-        Spring7MockMvcTestTarget testTarget = new Spring7MockMvcTestTarget();
         //System.getProperties().setProperty("pact.verifier.publishResults", "true");
-        testTarget.setControllers(new QueryAssignmentController(
-            queryRoleAssignmentOrchestrator
-        ));
+        // xui also verifies GET /am/role-assignments/roles against this provider
         if (context != null) {
-            context.setTarget(testTarget);
+            context.setTarget(pactMockMvcTarget(
+                new QueryAssignmentController(queryRoleAssignmentOrchestrator),
+                new GetAssignmentController(retrieveRoleAssignmentOrchestrator)
+            ));
         }
     }
 
