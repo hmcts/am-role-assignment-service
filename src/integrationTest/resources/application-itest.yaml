@@ -1,4 +1,10 @@
 spring:
+  # Boot 4 Flyway derives a migration DataSource when username is non-null.
+  # Main application.yaml defaults ROLE_ASSIGNMENT_DB_USERNAME to "" which triggers
+  # derivedFrom(SingleConnectionDataSource) and fails against EmbeddedPostgres.
+  datasource:
+    username: postgres
+    password: postgres
   security:
     oauth2:
       client:

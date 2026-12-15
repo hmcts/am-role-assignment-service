@@ -14,7 +14,6 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.event.ContextClosedEvent;
 import org.springframework.http.MediaType;
-import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import org.springframework.lang.NonNull;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.client.registration.ReactiveClientRegistrationRepository;
@@ -31,15 +30,11 @@ import uk.gov.hmcts.reform.roleassignment.controller.utils.WiremockFixtures;
 import uk.gov.hmcts.reform.roleassignment.health.CcdDataStoreHealthIndicator;
 import uk.gov.hmcts.reform.roleassignment.health.IdamServiceHealthIndicator;
 
-import javax.annotation.PreDestroy;
 import javax.sql.DataSource;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
 import java.text.SimpleDateFormat;
-import java.util.Properties;
+import java.util.Map;
 
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
 import static uk.gov.hmcts.reform.roleassignment.util.Constants.DATE_PATTERN;
@@ -91,7 +86,6 @@ public abstract class BaseTest {
 
     @TestConfiguration
     static class Configuration {
-        Connection connection;
 
         @Bean
         public EmbeddedPostgres embeddedPostgres() throws IOException {
@@ -101,23 +95,10 @@ public abstract class BaseTest {
         }
 
         @Bean
-        public DataSource dataSource(@Autowired EmbeddedPostgres pg) throws Exception {
-
-            final Properties props = new Properties();
-            // Instruct JDBC to accept JSON string for JSONB
-            props.setProperty("stringtype", "unspecified");
-            props.setProperty("user", "postgres");
-            connection = DriverManager.getConnection(pg.getJdbcUrl("postgres"), props);
-            return new SingleConnectionDataSource(connection, true);
-        }
-
-
-
-        @PreDestroy
-        public void contextDestroyed() throws SQLException {
-            if (connection != null) {
-                connection.close();
-            }
+        public DataSource dataSource(@Autowired EmbeddedPostgres pg) {
+            // Multi-connection DS required for Boot 4 Flyway (migrate + lock).
+            // stringtype=unspecified keeps JSONB string binding working.
+            return pg.getPostgresDatabase(Map.of("stringtype", "unspecified"));
         }
     }
 
