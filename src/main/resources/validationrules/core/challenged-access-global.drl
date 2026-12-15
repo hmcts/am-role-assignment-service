@@ -138,7 +138,6 @@ end;
  */
 rule "challenged_access_create_case_role_enforcement"
 when
-    $f : FeatureFlag(status && flagName == FeatureFlagEnum.IAC_CHALLENGED_1_0.getValue())
     $rq: Request(
              // The assigner must be the current user.
              assignerId == authenticatedUserId,

@@ -715,9 +715,7 @@ class ChallengedAccessDroolsTest extends DroolBase {
             )
             .build();
 
-        FeatureFlag featureFlag = FeatureFlag.builder().flagName(FeatureFlagEnum.IAC_CHALLENGED_1_0.getValue())
-            .status(true).build();
-        featureFlags.add(featureFlag);
+        featureFlags.clear();
 
         HashMap<String, JsonNode> existingAttributes = new HashMap<>();
         existingAttributes.put("substantive", convertValueJsonNode("N"));
@@ -771,9 +769,7 @@ class ChallengedAccessDroolsTest extends DroolBase {
             )
             .build();
 
-        FeatureFlag featureFlag = FeatureFlag.builder().flagName(FeatureFlagEnum.IAC_CHALLENGED_1_0.getValue())
-            .status(true).build();
-        featureFlags.add(featureFlag);
+        featureFlags.clear();
 
         HashMap<String, JsonNode> existingAttributes = new HashMap<>();
         existingAttributes.put("substantive", convertValueJsonNode("N"));
