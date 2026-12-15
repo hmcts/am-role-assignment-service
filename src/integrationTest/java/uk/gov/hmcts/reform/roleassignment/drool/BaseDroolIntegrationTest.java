@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
@@ -112,6 +113,8 @@ public abstract class BaseDroolIntegrationTest extends BaseTest {
 
     @BeforeEach
     public void setUp() throws Exception {
+        // SpringExtension does not initialise @Mock fields (Boot 4 / Mockito).
+        MockitoAnnotations.openMocks(this);
         mockMvc = MockMvcBuilders.webAppContextSetup(wac).build();
 
         doReturn(authentication).when(securityContext).getAuthentication();
