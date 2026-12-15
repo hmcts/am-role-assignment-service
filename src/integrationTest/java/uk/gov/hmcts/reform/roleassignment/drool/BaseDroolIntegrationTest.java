@@ -1,24 +1,24 @@
 package uk.gov.hmcts.reform.roleassignment.drool;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.inject.Inject;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.mockito.Mock;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.context.WebApplicationContext;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
 import uk.gov.hmcts.reform.idam.client.IdamApi;
 import uk.gov.hmcts.reform.idam.client.models.UserInfo;
 import uk.gov.hmcts.reform.roleassignment.BaseTest;
@@ -95,7 +95,7 @@ public abstract class BaseDroolIntegrationTest extends BaseTest {
     @Inject
     private WebApplicationContext wac;
 
-    @MockBean
+    @MockitoBean
     private IdamApi idamApi;
 
     @Mock
@@ -107,7 +107,7 @@ public abstract class BaseDroolIntegrationTest extends BaseTest {
     @Inject
     protected PersistenceService persistenceService;
 
-    @MockBean
+    @MockitoBean
     private RetrieveDataService retrieveDataService;
 
     @BeforeEach
@@ -488,7 +488,7 @@ public abstract class BaseDroolIntegrationTest extends BaseTest {
         persistenceService.persistRoleAssignments(List.of(roleAssignment));
     }
 
-    protected static String writeValueAsPrettyJson(Object input) throws JsonProcessingException {
+    protected static String writeValueAsPrettyJson(Object input) throws JacksonException {
         return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(input);
     }
 

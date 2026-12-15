@@ -67,10 +67,14 @@ spring:
     allow-circular-references: true
   jackson:
     default-property-inclusion: NON_NULL
-  spring:
-    cloud:
-      discovery:
-        enabled: false
+  cloud:
+    discovery:
+      enabled: false
+    # Resilience4j replaces Netflix Hystrix for @FeignClient(fallback=...).
+    # Chart/AAT keep ENABLE_FEIGN_HYSTRIX=false (same as pre-migration).
+    openfeign:
+      circuitbreaker:
+        enabled: ${ENABLE_FEIGN_HYSTRIX:true}
   jpa:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     open-in-view: false
@@ -148,12 +152,25 @@ feign:
         loggerLevel: BASIC
       datastoreclient:
         url: ${CCD_DATA_STORE_URL:http://localhost:4452}
-  hystrix:
-    enabled: ${ENABLE_FEIGN_HYSTRIX:true}
   httpclient:
     enabled: false
   okhttp:
     enabled: true
+
+# Align Resilience4j time limiter with Feign readTimeout when circuit breaker is on
+# (default TimeLimiter is ~1s and would cut off healthy slow CCD calls).
+resilience4j:
+  timelimiter:
+    configs:
+      default:
+        timeoutDuration: 30s
+  circuitbreaker:
+    configs:
+      default:
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
 
 swaggerUrl: ${TEST_URL:localhost:4096}
 roleAssignmentUrl: ${TEST_URL:http://localhost:4096}

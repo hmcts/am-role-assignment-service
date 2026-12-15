@@ -1,13 +1,13 @@
 package uk.gov.hmcts.reform.roleassignment.health;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockitoAnnotations;
-import org.springframework.boot.actuate.health.Health;
+import org.springframework.boot.health.contributor.Health;
 import org.springframework.web.client.RestTemplate;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import uk.gov.hmcts.reform.roleassignment.controller.advice.exception.ResourceNotFoundException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -22,10 +22,10 @@ class CcdDataStoreHealthIndicatorTest {
     private CcdDataStoreHealthIndicator sut = new CcdDataStoreHealthIndicator(restTemplate);
 
     @BeforeEach
-    void setUp() throws JsonProcessingException {
+    void setUp() throws JacksonException {
         MockitoAnnotations.openMocks(this);
         String jsonString = "{\"status\": \"UP\"}";
-        ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapper = tools.jackson.databind.json.JsonMapper.builder().findAndAddModules().build();
         JsonNode actualObj = mapper.readTree(jsonString);
         when(restTemplate.getForObject("url" + "/health", JsonNode.class)).thenReturn(actualObj);
 

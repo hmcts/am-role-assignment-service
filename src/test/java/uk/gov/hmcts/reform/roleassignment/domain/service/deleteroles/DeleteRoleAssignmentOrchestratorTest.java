@@ -471,7 +471,7 @@ class DeleteRoleAssignmentOrchestratorTest {
         assertEquals(APPROVED.toString(), sut.getRequestEntity().getStatus());
         assertEquals(sut.getRequest().getId(), sut.getRequestEntity().getId());
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertTrue(response.getHeaders().containsKey("Total-Records"));
+        assertTrue(response.getHeaders().containsHeader("Total-Records"));
         assertEquals(DELETE_BY_QUERY, sut.getRequest().getLog());
         assertEquals(NO_RECORDS, requestEntity.getLog());
 

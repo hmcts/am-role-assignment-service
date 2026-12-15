@@ -41,6 +41,7 @@ java:
     PACT_BROKER_URL: pact-broker.platform.hmcts.net
     PACT_BROKER_PORT: 443
     PACT_BROKER_SCHEME: https
+    # Gates Feign circuit breaker (Resilience4j). Kept false in deployed envs (was Hystrix).
     ENABLE_FEIGN_HYSTRIX: false
     ROLE_ASSIGNMENT_IDAM_ADMIN_USERID: ras-validation-system@hmcts.net
     APPLICATION_LOGGING_LEVEL: INFO

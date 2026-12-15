@@ -1,12 +1,11 @@
 package uk.gov.hmcts.reform.roleassignment.controller.utils;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import org.springframework.http.HttpStatus;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.json.JsonMapper;
 import uk.gov.hmcts.reform.idam.client.models.UserInfo;
 import uk.gov.hmcts.reform.roleassignment.domain.model.Case;
 import uk.gov.hmcts.reform.roleassignment.domain.model.enums.Classification;
@@ -23,10 +22,10 @@ import static uk.gov.hmcts.reform.roleassignment.controller.utils.KeyGenerator.g
 
 public class WireMockStubs {
 
-    public static final ObjectMapper OBJECT_MAPPER =
-            new ObjectMapper()
-                .registerModule(new Jdk8Module())
-                .registerModule(new JavaTimeModule()).disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+    public static final ObjectMapper OBJECT_MAPPER = JsonMapper.builder()
+        .findAndAddModules()
+        .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
+        .build();
 
     public static final String SERVICE_NAME = "xui_webapp";
 
@@ -36,7 +35,7 @@ public class WireMockStubs {
         this.wireMockServer = wireMockServer;
     }
 
-    public void stubIdamConfig() throws JsonProcessingException {
+    public void stubIdamConfig() throws JacksonException {
         wireMockServer.stubFor(get(urlPathEqualTo("/o/.well-known/openid-configuration"))
                 .willReturn(aResponse()
                         .withStatus(HttpStatus.OK.value())
@@ -61,7 +60,7 @@ public class WireMockStubs {
                 ));
     }
 
-    public void stubAuthorisationUserInfo(String actorId) throws JsonProcessingException {
+    public void stubAuthorisationUserInfo(String actorId) throws JacksonException {
         wireMockServer.stubFor(get(urlPathEqualTo("/o/userinfo"))
                 .willReturn(aResponse()
                         .withStatus(HttpStatus.OK.value())
@@ -79,7 +78,7 @@ public class WireMockStubs {
                 .build();
     }
 
-    public void stubCases() throws JsonProcessingException {
+    public void stubCases() throws JacksonException {
         wireMockServer.stubFor(get(urlPathEqualTo("/cases/1234567890123456"))
                    .willReturn(aResponse()
                            .withStatus(HttpStatus.OK.value())

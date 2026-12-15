@@ -1,11 +1,10 @@
 package uk.gov.hmcts.reform.roleassignment.helper;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.Setter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
 import uk.gov.hmcts.reform.idam.client.models.UserInfo;
 import uk.gov.hmcts.reform.roleassignment.data.HistoryEntity;
 import uk.gov.hmcts.reform.roleassignment.data.RequestEntity;
@@ -229,7 +228,7 @@ public class TestDataBuilder {
         try (InputStream inputStream =
                  TestDataBuilder.class.getClassLoader().getResourceAsStream(path)) {
             assert inputStream != null;
-            JsonNode result = new ObjectMapper().readValue(inputStream, new TypeReference<>() {
+            JsonNode result = JacksonUtils.MAPPER.readValue(inputStream, new TypeReference<>() {
             });
             inputStream.close();
             return result;
@@ -242,7 +241,7 @@ public class TestDataBuilder {
         try (InputStream inputStream =
                  TestDataBuilder.class.getClassLoader().getResourceAsStream("notes.json")) {
             assert inputStream != null;
-            JsonNode result = new ObjectMapper().readValue(inputStream, new TypeReference<>() {
+            JsonNode result = JacksonUtils.MAPPER.readValue(inputStream, new TypeReference<>() {
             });
             inputStream.close();
             return result;

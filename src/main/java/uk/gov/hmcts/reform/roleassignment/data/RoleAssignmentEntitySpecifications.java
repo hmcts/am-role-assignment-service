@@ -16,10 +16,38 @@ public final class RoleAssignmentEntitySpecifications {
 
     }
 
+    /**
+     * Boot 3 / Spring Data 3 treated {@code Specification.and(null)} as a no-op.
+     * Spring Data 4 rejects null operands; keep the previous composition semantics.
+     */
+    public static Specification<RoleAssignmentEntity> and(
+        Specification<RoleAssignmentEntity> left,
+        Specification<RoleAssignmentEntity> right) {
+        if (left == null) {
+            return right;
+        }
+        if (right == null) {
+            return left;
+        }
+        return left.and(right);
+    }
+
+    public static Specification<RoleAssignmentEntity> or(
+        Specification<RoleAssignmentEntity> left,
+        Specification<RoleAssignmentEntity> right) {
+        if (left == null) {
+            return right;
+        }
+        if (right == null) {
+            return left;
+        }
+        return left.or(right);
+    }
 
     public static Specification<RoleAssignmentEntity> searchByActorIds(List<String> actorIds) {
         if (actorIds == null || actorIds.isEmpty()) {
-            return Specification.not(null);
+            // Boot 3 used Specification.not(null) as an unrestricted match; not(null) is rejected on Spring Data 4+.
+            return Specification.unrestricted();
         }
         return (root, query, builder) -> builder.or(actorIds
                                                         .stream()

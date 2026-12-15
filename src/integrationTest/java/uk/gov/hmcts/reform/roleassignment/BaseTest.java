@@ -1,10 +1,6 @@
 package uk.gov.hmcts.reform.roleassignment;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.opentable.db.postgres.embedded.EmbeddedPostgres;
 import org.junit.jupiter.api.BeforeAll;
@@ -12,7 +8,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -25,8 +20,13 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.security.oauth2.client.registration.ReactiveClientRegistrationRepository;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.support.TestPropertySourceUtils;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import uk.gov.hmcts.reform.roleassignment.controller.utils.WiremockFixtures;
 import uk.gov.hmcts.reform.roleassignment.health.CcdDataStoreHealthIndicator;
 import uk.gov.hmcts.reform.roleassignment.health.IdamServiceHealthIndicator;
@@ -53,37 +53,34 @@ public abstract class BaseTest {
 
     public static final WireMockServer WIRE_MOCK_SERVER = new WireMockServer(options().dynamicPort());
 
-    protected static final ObjectMapper mapper = new ObjectMapper();
+    protected static final ObjectMapper mapper = JsonMapper.builder()
+        .findAndAddModules()
+        .changeDefaultPropertyInclusion(incl -> incl.withValueInclusion(JsonInclude.Include.NON_NULL))
+        .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
+        .defaultDateFormat(new SimpleDateFormat(DATE_PATTERN))
+        .build();
 
-    @MockBean
+    @MockitoBean
     IdamServiceHealthIndicator idamServiceHealthIndicator;
 
-    @MockBean
+    @MockitoBean
     CcdDataStoreHealthIndicator ccdDataStoreHealthIndicator;
 
-    @MockBean(name = "clientRegistrationRepository")
+    @MockitoBean(name = "clientRegistrationRepository")
     private ClientRegistrationRepository getClientRegistrationRepository;
 
-    @MockBean(name = "reactiveClientRegistrationRepository")
+    @MockitoBean(name = "reactiveClientRegistrationRepository")
     private ReactiveClientRegistrationRepository getReactiveClientRegistrationRepository;
 
     static {
         if (!WIRE_MOCK_SERVER.isRunning()) {
             WIRE_MOCK_SERVER.start();
         }
-
-        mapper.registerModule(new JavaTimeModule());
-        mapper.setDateFormat(new SimpleDateFormat(DATE_PATTERN));
-        mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
-        mapper.configure(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY, true);
-        // Force re-initialisation of base types for each test suite
     }
 
     @BeforeAll
     public static void init() {
-        mapper.registerModule(new JavaTimeModule());
-        mapper.setDateFormat(new SimpleDateFormat(DATE_PATTERN));
-        mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+        // mapper configured at declaration for Jackson 3 immutability
     }
 
     protected static final MediaType JSON_CONTENT_TYPE = new MediaType(
@@ -139,7 +136,7 @@ public abstract class BaseTest {
 
             try {
                 wiremockFixtures.stubIdamConfig();
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 throw new RuntimeException(e);
             }
 
