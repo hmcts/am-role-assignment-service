@@ -6,8 +6,10 @@ import net.serenitybdd.annotations.WithTags;
 import net.serenitybdd.junit5.SerenityJUnit5Extension;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.flyway.autoconfigure.FlywayDataSource;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import uk.gov.hmcts.reform.roleassignment.BaseTest;
@@ -32,6 +34,8 @@ public abstract class BaseTestIntegration extends BaseTest {
         }
 
         @Bean
+        @Primary
+        @FlywayDataSource
         public DataSource dataSource(@Autowired EmbeddedPostgres pg) {
             return pg.getPostgresDatabase(Map.of("stringtype", "unspecified"));
         }

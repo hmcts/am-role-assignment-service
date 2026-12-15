@@ -6,12 +6,14 @@ import com.opentable.db.postgres.embedded.EmbeddedPostgres;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.flyway.autoconfigure.FlywayDataSource;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.context.event.ContextClosedEvent;
 import org.springframework.http.MediaType;
 import org.springframework.lang.NonNull;
@@ -95,8 +97,11 @@ public abstract class BaseTest {
         }
 
         @Bean
+        @Primary
+        @FlywayDataSource
         public DataSource dataSource(@Autowired EmbeddedPostgres pg) {
             // Multi-connection DS required for Boot 4 Flyway (migrate + lock).
+            // @FlywayDataSource avoids Boot 4 derivedFrom(username) hang on embedded PG.
             // stringtype=unspecified keeps JSONB string binding working.
             return pg.getPostgresDatabase(Map.of("stringtype", "unspecified"));
         }
