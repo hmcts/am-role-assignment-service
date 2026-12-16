@@ -6,6 +6,7 @@ import au.com.dius.pact.provider.junitsupport.Provider;
 import au.com.dius.pact.provider.junitsupport.State;
 import au.com.dius.pact.provider.junitsupport.loader.PactBroker;
 import au.com.dius.pact.provider.junitsupport.loader.VersionSelector;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestTemplate;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -43,7 +44,8 @@ public class GetActorByIdRoleAssignmentProviderTest extends AbstractRoleAssignme
     void before(PactVerificationContext context) {
         //System.getProperties().setProperty("pact.verifier.publishResults", "true");
         if (context != null) {
-            context.setTarget(pactMockMvcTarget(new GetAssignmentController(
+            // xui expects log/notes keys present as null (NON_NULL would omit them).
+            context.setTarget(pactMockMvcTarget(JsonInclude.Include.ALWAYS, new GetAssignmentController(
                 retrieveRoleAssignmentServiceMock
             )));
         }
@@ -57,8 +59,9 @@ public class GetActorByIdRoleAssignmentProviderTest extends AbstractRoleAssignme
 
     private void setInitiMock() throws Exception {
         var actorId = "23486";
+        // xui pact expects attributes.baseLocation (not primaryLocation from orm fixture)
         List<RoleAssignment> roleAssignments
-            = TestDataBuilder.buildRoleAssignmentList_Custom(Status.LIVE, actorId, "attributes_orm_orgrole.json",
+            = TestDataBuilder.buildRoleAssignmentList_Custom(Status.LIVE, actorId, "attributes_xui_baseLocation.json",
                                                              RoleType.ORGANISATION, "senior-tribunal-caseworker");
 
         when(persistenceService.getAssignmentsByActor(anyString())).thenReturn(roleAssignments);
