@@ -11,14 +11,17 @@ management:
       enabled: true
     diskspace:
       enabled: true
-    probes:
-      enabled: true
   endpoint:
     health:
       show-details: "always"
-      enabled: true
+      # Boot 4: management.endpoint.health.enabled → access
+      access: unrestricted
       cache:
         time-to-live: 1s
+      # Boot 4: management.health.probes.enabled → management.endpoint.health.probes.enabled
+      # (default true; set explicitly for chart-java /health/liveness|/health/readiness)
+      probes:
+        enabled: true
       group:
         readiness:
           include: "db"
