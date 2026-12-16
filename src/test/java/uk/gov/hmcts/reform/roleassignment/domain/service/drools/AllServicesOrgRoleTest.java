@@ -445,12 +445,14 @@ class AllServicesOrgRoleTest extends DroolBase {
         "case-allocator,CTSC,STANDARD,north-east,SSCS,UK,ORGANISATION,N,Null,PUBLIC",
         "case-allocator,CTSC,STANDARD,north-east,PRIVATELAW,UK,ORGANISATION,N,Null,PUBLIC",
         "case-allocator,CTSC,STANDARD,north-east,IA,UK,ORGANISATION,N,Null,PUBLIC",
+        "case-allocator,ENFORCEMENT,STANDARD,north-east,PCS,UK,ORGANISATION,N,Null,PUBLIC",
         "task-supervisor,JUDICIAL,STANDARD,north-east,SSCS,UK,ORGANISATION,N,Null,PUBLIC",
         "task-supervisor,LEGAL_OPERATIONS,STANDARD,north-east,SSCS,UK,ORGANISATION,N,Null,PUBLIC",
         "task-supervisor,ADMIN,STANDARD,north-east,SSCS,UK,ORGANISATION,N,Null,PUBLIC",
         "task-supervisor,CTSC,STANDARD,north-east,SSCS,UK,ORGANISATION,N,Null,PUBLIC",
         "task-supervisor,CTSC,STANDARD,north-east,PRIVATELAW,UK,ORGANISATION,N,Null,PUBLIC",
         "task-supervisor,CTSC,STANDARD,north-east,IA,UK,ORGANISATION,N,Null,PUBLIC",
+        "task-supervisor,ENFORCEMENT,STANDARD,north-east,PCS,UK,ORGANISATION,N,Null,PUBLIC",
         "hmcts-judiciary,JUDICIAL,BASIC,north-east,SSCS,UK,ORGANISATION,N,SALARIED,PRIVATE",
         "hmcts-legal-operations,LEGAL_OPERATIONS,BASIC,north-east,SSCS,UK,ORGANISATION,N,SALARIED,PRIVATE",
         "hmcts-admin,ADMIN,BASIC,north-east,SSCS,UK,ORGANISATION,N,SALARIED,PRIVATE",
@@ -568,6 +570,8 @@ class AllServicesOrgRoleTest extends DroolBase {
         "task-supervisor,ADMIN,STANDARD,north-east,PCS,UK,ORGANISATION,N,Null,PUBLIC",
         "ctsc-team-leader,CTSC,STANDARD,north-east,PCS,UK,ORGANISATION,Y,Null,PUBLIC",
         "bailiff-admin,ADMIN,STANDARD,north-east,PCS,UK,ORGANISATION,Y,Null,PUBLIC",
+        "bailiff,ENFORCEMENT,STANDARD,north-east,PCS,UK,ORGANISATION,Y,Null,PUBLIC",
+        "bailiff-manager,ENFORCEMENT,STANDARD,north-east,PCS,UK,ORGANISATION,Y,Null,PUBLIC"
     },
         nullValues = "Null"
     )
@@ -963,7 +967,8 @@ class AllServicesOrgRoleTest extends DroolBase {
     @CsvSource({
         "hmcts-judiciary,JUDICIAL,BASIC,ORGANISATION,N,PRIVATE",
         "hmcts-legal-operations,LEGAL_OPERATIONS,BASIC,ORGANISATION,N,PRIVATE",
-        "hmcts-admin,ADMIN,BASIC,ORGANISATION,N,PRIVATE"
+        "hmcts-admin,ADMIN,BASIC,ORGANISATION,N,PRIVATE",
+        "hmcts-enforcement,ENFORCEMENT,BASIC,ORGANISATION,N,PRIVATE"
     })
     void shouldApproveRequestedRoleForOrgHavingNoAttributes(String roleName, String roleCategory, String grantType,
                                           String roleType, String expectedSubstantive, String classification) {
