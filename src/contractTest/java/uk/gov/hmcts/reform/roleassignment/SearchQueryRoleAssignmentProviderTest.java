@@ -11,6 +11,7 @@ import org.junit.jupiter.api.TestTemplate;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -42,6 +43,7 @@ public class SearchQueryRoleAssignmentProviderTest extends AbstractRoleAssignmen
 
     private static final String ACTOR_ID = "234873";
     private static final String ACTOR_ID_ADV = "14a21569-eb80-4681-b62c-6ae2ed069e5f";
+    private static final ThreadLocal<Boolean> XUI_CASE_ID_QUERY = ThreadLocal.withInitial(() -> false);
 
     @Autowired
     private QueryRoleAssignmentOrchestrator queryRoleAssignmentOrchestrator;
@@ -61,7 +63,9 @@ public class SearchQueryRoleAssignmentProviderTest extends AbstractRoleAssignmen
         if (context != null) {
             // WA expects epoch numbers; xui caseId query expects ISO-8601 strings.
             String description = context.getInteraction() == null ? "" : context.getInteraction().getDescription();
-            PactZonedDateTimeSerializer.writeEpoch(!"query role assignments for caseId".equals(description));
+            boolean xuiCaseIdQuery = "query role assignments for caseId".equals(description);
+            XUI_CASE_ID_QUERY.set(xuiCaseIdQuery);
+            PactZonedDateTimeSerializer.writeEpoch(!xuiCaseIdQuery);
             context.setTarget(pactMockMvcTarget(
                 new QueryAssignmentController(queryRoleAssignmentOrchestrator),
                 new XuiAvailableRolesController()
@@ -108,10 +112,13 @@ public class SearchQueryRoleAssignmentProviderTest extends AbstractRoleAssignmen
 
         when(persistenceService.retrieveRoleAssignmentsByQueryRequest(any(), any(), any(), any(), any(), anyBoolean()))
             .thenReturn(roleAssignments);
-        // xui caseId query uses V2 MultipleQueryRequest
-        when(persistenceService.retrieveRoleAssignmentsByMultipleQueryRequest(
-            any(), any(), any(), any(), any(), anyBoolean()))
-            .thenReturn(xuiCaseIdAssignments());
+        // xui caseId uses this same provider state with V2 MultipleQueryRequest — keep that stub
+        // out of the shared path used by other consumers (WA advanced search).
+        if (Boolean.TRUE.equals(XUI_CASE_ID_QUERY.get())) {
+            when(persistenceService.retrieveRoleAssignmentsByMultipleQueryRequest(
+                any(), any(), any(), any(), any(), anyBoolean()))
+                .thenReturn(xuiCaseIdAssignments());
+        }
     }
 
     private void initAdvancedMock() throws Exception {
@@ -124,6 +131,7 @@ public class SearchQueryRoleAssignmentProviderTest extends AbstractRoleAssignmen
         when(persistenceService.retrieveRoleAssignmentsByMultipleQueryRequest(
             any(), any(), any(), any(), any(), anyBoolean()))
             .thenReturn(roleAssignments);
+        when(persistenceService.getTotalRecords()).thenReturn(1L);
     }
 
     /**
@@ -159,18 +167,21 @@ public class SearchQueryRoleAssignmentProviderTest extends AbstractRoleAssignmen
         @GetMapping(path = "/am/role-assignments/roles", produces = V2.MediaType.POST_ASSIGNMENTS)
         public ResponseEntity<List<Map<String, Object>>> getAvailableRoles(
             @RequestHeader(value = "x-correlation-id", required = false) String correlationId) {
-            return ResponseEntity.status(HttpStatus.OK).body(List.of(
-                dummyRole("lead-judge", "JUDICIAL", "Lead judge"),
-                dummyRole("hearing-judge", "JUDICIAL", "Hearing judge"),
-                dummyRole("case-worker", "LEGAL_OPERATIONS", "Case worker")
-            ));
+            return ResponseEntity.status(HttpStatus.OK)
+                .contentType(MediaType.parseMediaType(V2.MediaType.POST_ASSIGNMENTS))
+                .body(List.of(
+                    dummyRole("lead-judge", "JUDICIAL", "Lead judge"),
+                    dummyRole("hearing-judge", "JUDICIAL", "Hearing judge"),
+                    dummyRole("case-worker", "LEGAL_OPERATIONS", "Case worker")
+                ));
         }
 
         private static Map<String, Object> dummyRole(String name, String category, String label) {
             Map<String, Object> role = new LinkedHashMap<>();
             role.put("name", name);
             role.put("label", label);
-            role.put("description", label);
+            // xui getDummyCaseRole() leaves description as this literal when overriding name/label.
+            role.put("description", "Petitioner's Solicitor");
             role.put("category", category);
             role.put("substantive", true);
             role.put("patterns", List.of(dummyPattern()));

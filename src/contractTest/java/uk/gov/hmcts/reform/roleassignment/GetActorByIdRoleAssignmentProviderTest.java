@@ -59,7 +59,7 @@ public class GetActorByIdRoleAssignmentProviderTest extends AbstractRoleAssignme
 
     private void setInitiMock() throws Exception {
         var actorId = "23486";
-        // xui pact expects attributes.baseLocation (not primaryLocation from orm fixture)
+        // ORM/WA expect primaryLocation; xui expects baseLocation — fixture includes both.
         List<RoleAssignment> roleAssignments
             = TestDataBuilder.buildRoleAssignmentList_Custom(Status.LIVE, actorId, "attributes_xui_baseLocation.json",
                                                              RoleType.ORGANISATION, "senior-tribunal-caseworker");
