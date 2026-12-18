@@ -1,24 +1,22 @@
-
 package uk.gov.hmcts.reform.roleassignment.util;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 import lombok.extern.slf4j.Slf4j;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 
 
 @Slf4j
 @Converter(autoApply = true)
 public class JsonBConverter implements AttributeConverter<JsonNode, String> {
-    private static ObjectMapper mapper = new ObjectMapper();
-
-    static {
-        mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
-    }
+    private static final ObjectMapper mapper = JsonMapper.builder()
+        .changeDefaultPropertyInclusion(incl -> incl.withValueInclusion(JsonInclude.Include.NON_NULL))
+        .build();
 
     @Override
     public String convertToDatabaseColumn(final JsonNode objectValue) {
@@ -36,10 +34,9 @@ public class JsonBConverter implements AttributeConverter<JsonNode, String> {
         }
         try {
             return mapper.readTree(dataValue);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error(e.getMessage());
         }
         return null;
     }
 }
-

@@ -1,7 +1,6 @@
 
 package uk.gov.hmcts.reform.roleassignment.data;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
@@ -17,6 +16,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.springframework.data.domain.Persistable;
+import tools.jackson.databind.JsonNode;
 import uk.gov.hmcts.reform.roleassignment.util.JsonBConverter;
 
 import java.time.LocalDateTime;

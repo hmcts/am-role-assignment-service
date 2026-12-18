@@ -28,3 +28,4 @@ lib/applicationinsights.log
 ### VSCODE ###
 .vscode/settings.json
 bin/
+/docs/
