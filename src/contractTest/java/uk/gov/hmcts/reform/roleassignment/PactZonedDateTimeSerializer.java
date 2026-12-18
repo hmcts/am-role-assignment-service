@@ -4,6 +4,7 @@ import tools.jackson.core.JsonGenerator;
 import tools.jackson.databind.SerializationContext;
 import tools.jackson.databind.ValueSerializer;
 
+import java.math.BigDecimal;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -38,13 +39,15 @@ final class PactZonedDateTimeSerializer extends ValueSerializer<ZonedDateTime> {
             return;
         }
         if (Boolean.TRUE.equals(WRITE_EPOCH.get())) {
-            // Match Jackson WRITE_DATES_AS_TIMESTAMPS + nanos (WA numberMatching).
+            // Match Jackson WRITE_DATES_AS_TIMESTAMPS + nanos. writeNumber(double) emits
+            // scientific notation for epoch seconds (e.g. 1.79E9), which WA numberMatching
+            // regex '^[0-9]+(\.[0-9]+)?$' rejects. BigDecimal writes a plain decimal.
             long seconds = value.toEpochSecond();
             int nano = value.getNano();
             if (nano == 0) {
                 gen.writeNumber(seconds);
             } else {
-                gen.writeNumber(seconds + nano / 1_000_000_000d);
+                gen.writeNumber(BigDecimal.valueOf(seconds).add(BigDecimal.valueOf(nano, 9)));
             }
             return;
         }
