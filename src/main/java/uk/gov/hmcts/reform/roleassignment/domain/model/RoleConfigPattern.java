@@ -1,8 +1,8 @@
 package uk.gov.hmcts.reform.roleassignment.domain.model;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.NullNode;
 import lombok.Data;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.NullNode;
 import uk.gov.hmcts.reform.roleassignment.domain.model.enums.Classification;
 import uk.gov.hmcts.reform.roleassignment.domain.model.enums.GrantType;
 import uk.gov.hmcts.reform.roleassignment.domain.model.enums.RoleCategory;

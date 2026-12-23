@@ -1,6 +1,5 @@
 package uk.gov.hmcts.reform.roleassignment.domain.service.common;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.microsoft.applicationinsights.TelemetryClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -9,6 +8,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
+import tools.jackson.core.JacksonException;
 import uk.gov.hmcts.reform.roleassignment.data.RoleAssignmentRepository;
 
 import java.math.BigInteger;
@@ -187,7 +187,7 @@ class UserCountServiceTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void shouldGetUserCountResponse() throws SQLException, JsonProcessingException {
+    void shouldGetUserCountResponse() throws SQLException, JacksonException {
 
         doReturn(List.of(userCountCategoryIa)).when(roleAssignmentRepositoryMock).getOrgUserCountByJurisdiction();
         doReturn(List.of(userCountCategoryNameIa)).when(roleAssignmentRepositoryMock)
@@ -211,7 +211,7 @@ class UserCountServiceTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void shouldGetUserCountResponseJurisdictionCivil() throws SQLException, JsonProcessingException {
+    void shouldGetUserCountResponseJurisdictionCivil() throws SQLException, JacksonException {
 
         doReturn(List.of(userCountCategoryIa)).when(roleAssignmentRepositoryMock).getOrgUserCountByJurisdiction();
         doReturn(List.of(userCountCategoryNameCivil)).when(roleAssignmentRepositoryMock)
@@ -235,7 +235,7 @@ class UserCountServiceTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void shouldGetUserCountResponseJurisdictionNull() throws SQLException, JsonProcessingException {
+    void shouldGetUserCountResponseJurisdictionNull() throws SQLException, JacksonException {
 
         doReturn(List.of(userCountCategoryIa)).when(roleAssignmentRepositoryMock).getOrgUserCountByJurisdiction();
         doReturn(List.of(userCountCategoryNameNull)).when(roleAssignmentRepositoryMock)
@@ -259,7 +259,7 @@ class UserCountServiceTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void shouldGetUserCountResponseList() throws SQLException, JsonProcessingException {
+    void shouldGetUserCountResponseList() throws SQLException, JacksonException {
 
         doReturn(List.of(userCountCategoryIa)).when(roleAssignmentRepositoryMock).getOrgUserCountByJurisdiction();
         doReturn(List.of(userCountCategoryNameIa,
@@ -287,7 +287,7 @@ class UserCountServiceTest {
     }
 
     @Test
-    void getEventListTest() throws JsonProcessingException {
+    void getEventListTest() throws JacksonException {
         String localDateTime = LocalDateTime.now().atOffset(ZoneOffset.UTC).format(DateTimeFormatter.ISO_INSTANT);
         List<Map<String, String>> mapList = sut.getEventMapList(List.of(
             userCountCategoryNameIa,

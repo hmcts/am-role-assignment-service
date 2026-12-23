@@ -1,12 +1,12 @@
 package uk.gov.hmcts.reform.roleassignment.controller;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import io.restassured.specification.RequestSpecification;
 import net.serenitybdd.rest.SerenityRest;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.TestPropertySource;
+import tools.jackson.core.JacksonException;
 import uk.gov.hmcts.reform.roleassignment.controller.utils.WireMockStubs;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -25,16 +25,16 @@ public abstract class BaseAuthorisedTestIntegration extends BaseTestIntegration 
     protected RequestSpecification getRequestSpecification(String serviceName,
                                                            String actorId,
                                                            HttpHeaders httpHeaders)
-            throws JsonProcessingException, InterruptedException {
+            throws JacksonException, InterruptedException {
         resetWiremockServer(serviceName, actorId);
         return SerenityRest.given()
                 .baseUri(BASEURL)
                 .port(serverPort)
-                .headers(httpHeaders);
+                .headers(httpHeaders.toSingleValueMap());
     }
 
     public static void resetWiremockServer(String serviceName, String actorId)
-            throws JsonProcessingException, InterruptedException {
+            throws JacksonException, InterruptedException {
         // Clear the stubs and requests
         WIRE_MOCK_SERVER.resetAll();
 

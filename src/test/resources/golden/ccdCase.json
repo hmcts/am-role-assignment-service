@@ -1,0 +1,20 @@
+{
+  "id": "1607103938250138",
+  "jurisdiction": "IA",
+  "case_type": "Asylum",
+  "created_on": "2021-01-15T10:15:30",
+  "last_modified_on": "2021-02-01T12:00:00",
+  "last_state_modified_on": "2021-02-01T12:00:00",
+  "state": "appealSubmitted",
+  "security_classification": "PUBLIC",
+  "data": {
+    "caseManagementLocation": {
+      "region": "1",
+      "baseLocation": "12345"
+    }
+  },
+  "data_classification": {
+    "caseManagementLocation": "PUBLIC"
+  },
+  "unknownCcdField": "must-be-ignored"
+}

@@ -1,8 +1,8 @@
 package uk.gov.hmcts.reform.roleassignment.health;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import org.springframework.boot.actuate.health.Health;
+import org.springframework.boot.health.contributor.Health;
 import org.springframework.web.client.RestTemplate;
+import tools.jackson.databind.JsonNode;
 
 import java.util.Objects;
 

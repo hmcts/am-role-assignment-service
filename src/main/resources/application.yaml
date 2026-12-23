@@ -11,14 +11,17 @@ management:
       enabled: true
     diskspace:
       enabled: true
-    probes:
-      enabled: true
   endpoint:
     health:
       show-details: "always"
-      enabled: true
+      # Boot 4: management.endpoint.health.enabled → access
+      access: unrestricted
       cache:
         time-to-live: 1s
+      # Boot 4: management.health.probes.enabled → management.endpoint.health.probes.enabled
+      # (default true; set explicitly for chart-java /health/liveness|/health/readiness)
+      probes:
+        enabled: true
       group:
         readiness:
           include: "db"
@@ -67,10 +70,14 @@ spring:
     allow-circular-references: true
   jackson:
     default-property-inclusion: NON_NULL
-  spring:
-    cloud:
-      discovery:
-        enabled: false
+  cloud:
+    discovery:
+      enabled: false
+    # Resilience4j replaces Netflix Hystrix for @FeignClient(fallback=...).
+    # Chart/AAT keep ENABLE_FEIGN_HYSTRIX=false (same as pre-migration).
+    openfeign:
+      circuitbreaker:
+        enabled: ${ENABLE_FEIGN_HYSTRIX:true}
   jpa:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     open-in-view: false
@@ -88,6 +95,9 @@ spring:
   flyway.enabled: ${ENABLE_DB_MIGRATE:true}
   flyway.locations: classpath:db/migration
   flyway.out-of-order: true
+  # Session locks required for historical V1_6/V1_7 CREATE INDEX CONCURRENTLY
+  # (Flyway transactional advisory locks hang — Flyway #3508 / Boot 4 Flyway default).
+  flyway.postgresql.transactional-lock: false
   datasource:
     url: jdbc:postgresql://${ROLE_ASSIGNMENT_DB_HOST:localhost}:${ROLE_ASSIGNMENT_DB_PORT:5451}/${ROLE_ASSIGNMENT_DB_NAME:role_assignment}${ROLE_ASSIGNMENT_DB_OPTIONS:?stringtype=unspecified&reWriteBatchedInserts=true}
     username: ${ROLE_ASSIGNMENT_DB_USERNAME:}
@@ -148,12 +158,25 @@ feign:
         loggerLevel: BASIC
       datastoreclient:
         url: ${CCD_DATA_STORE_URL:http://localhost:4452}
-  hystrix:
-    enabled: ${ENABLE_FEIGN_HYSTRIX:true}
   httpclient:
     enabled: false
   okhttp:
     enabled: true
+
+# Align Resilience4j time limiter with Feign readTimeout when circuit breaker is on
+# (default TimeLimiter is ~1s and would cut off healthy slow CCD calls).
+resilience4j:
+  timelimiter:
+    configs:
+      default:
+        timeoutDuration: 30s
+  circuitbreaker:
+    configs:
+      default:
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
 
 swaggerUrl: ${TEST_URL:localhost:4096}
 roleAssignmentUrl: ${TEST_URL:http://localhost:4096}

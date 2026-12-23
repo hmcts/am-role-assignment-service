@@ -78,7 +78,7 @@ class QueryRoleAssignmentOrchestratorTest {
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertNotNull(result.getBody());
         assertEquals(0, result.getBody().getRoleAssignmentResponse().size());
-        assertTrue(result.getHeaders().containsKey("Total-Records"));
+        assertTrue(result.getHeaders().containsHeader("Total-Records"));
         assertEquals("0", result.getHeaders().getOrEmpty("Total-Records").get(0));
     }
 
@@ -122,7 +122,7 @@ class QueryRoleAssignmentOrchestratorTest {
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertNotNull(result.getBody());
         assertEquals(2, result.getBody().getRoleAssignmentResponse().size());
-        assertTrue(result.getHeaders().containsKey("Total-Records"));
+        assertTrue(result.getHeaders().containsHeader("Total-Records"));
         assertEquals("2", result.getHeaders().getOrEmpty("Total-Records").get(0));
 
         for (Assignment roleAssignment : result.getBody().getRoleAssignmentResponse()) {
@@ -172,7 +172,7 @@ class QueryRoleAssignmentOrchestratorTest {
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertNotNull(result.getBody());
         assertEquals(1, result.getBody().getRoleAssignmentResponse().size());
-        assertTrue(result.getHeaders().containsKey("Total-Records"));
+        assertTrue(result.getHeaders().containsHeader("Total-Records"));
         assertEquals("1", result.getHeaders().getOrEmpty("Total-Records").get(0));
 
         String resultRoleLabel = result.getBody().getRoleAssignmentResponse().get(0).getRoleLabel();
@@ -237,7 +237,7 @@ class QueryRoleAssignmentOrchestratorTest {
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertNotNull(result.getBody());
         assertEquals(0, result.getBody().getRoleAssignmentResponse().size());
-        assertTrue(result.getHeaders().containsKey("Total-Records"));
+        assertTrue(result.getHeaders().containsHeader("Total-Records"));
         assertEquals("0", result.getHeaders().getOrEmpty("Total-Records").get(0));
     }
 
@@ -284,7 +284,7 @@ class QueryRoleAssignmentOrchestratorTest {
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertNotNull(result.getBody());
         assertEquals(2, result.getBody().getRoleAssignmentResponse().size());
-        assertTrue(result.getHeaders().containsKey("Total-Records"));
+        assertTrue(result.getHeaders().containsHeader("Total-Records"));
         assertEquals("2", result.getHeaders().getOrEmpty("Total-Records").get(0));
 
         for (Assignment roleAssignment : result.getBody().getRoleAssignmentResponse()) {

@@ -1,9 +1,5 @@
 package uk.gov.hmcts.reform.roleassignment.controller;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.inject.Inject;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,18 +8,21 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
 import uk.gov.hmcts.reform.idam.client.IdamApi;
 import uk.gov.hmcts.reform.idam.client.models.UserInfo;
 import uk.gov.hmcts.reform.roleassignment.BaseTest;
@@ -73,7 +72,7 @@ public class QueryAssignmentIntegrationTest extends BaseTest {
     @Inject
     private WebApplicationContext wac;
 
-    @MockBean
+    @MockitoBean
     private IdamApi idamApi;
 
     @Mock
@@ -136,8 +135,7 @@ public class QueryAssignmentIntegrationTest extends BaseTest {
                                                          .actorId("123e4567-e89b-42d3-a456-556642445613").build())))
             .andExpect(status().isOk())
             .andReturn();
-        JsonNode responseJsonNode = new ObjectMapper().readValue(result.getResponse().getContentAsString(),
-                                                           JsonNode.class);
+        JsonNode responseJsonNode = mapper.readValue(result.getResponse().getContentAsString(), JsonNode.class);
         assertFalse(responseJsonNode.get("roleAssignmentResponse").isEmpty());
         assertEquals(2, responseJsonNode.get("roleAssignmentResponse").size());
         assertEquals("ORGANISATION", responseJsonNode.get("roleAssignmentResponse").get(0)
@@ -298,8 +296,7 @@ public class QueryAssignmentIntegrationTest extends BaseTest {
                                                      .accept(V2.MediaType.POST_ASSIGNMENTS))
             .andExpect(status().isOk())
             .andReturn();
-        JsonNode responseJsonNode = new ObjectMapper()
-            .readValue(result.getResponse().getContentAsString(),JsonNode.class);
+        JsonNode responseJsonNode = mapper.readValue(result.getResponse().getContentAsString(), JsonNode.class);
         assertFalse(responseJsonNode.get("roleAssignmentResponse").isEmpty());
         assertEquals(2, responseJsonNode.get("roleAssignmentResponse").size());
         assertEquals("ORGANISATION", responseJsonNode.get("roleAssignmentResponse").get(0)
@@ -357,8 +354,7 @@ public class QueryAssignmentIntegrationTest extends BaseTest {
                                                      .accept(V2.MediaType.POST_ASSIGNMENTS))
             .andExpect(status().isOk())
             .andReturn();
-        JsonNode responseJsonNode = new ObjectMapper()
-            .readValue(result.getResponse().getContentAsString(),JsonNode.class);
+        JsonNode responseJsonNode = mapper.readValue(result.getResponse().getContentAsString(), JsonNode.class);
         assertEquals(0, responseJsonNode.get("roleAssignmentResponse").size());
     }
 
@@ -380,8 +376,7 @@ public class QueryAssignmentIntegrationTest extends BaseTest {
                                                      .accept(V2.MediaType.POST_ASSIGNMENTS))
             .andExpect(status().isOk())
             .andReturn();
-        JsonNode responseJsonNode = new ObjectMapper()
-            .readValue(result.getResponse().getContentAsString(),JsonNode.class);
+        JsonNode responseJsonNode = mapper.readValue(result.getResponse().getContentAsString(), JsonNode.class);
         assertEquals(0, responseJsonNode.get("roleAssignmentResponse").size());
     }
 
@@ -423,8 +418,7 @@ public class QueryAssignmentIntegrationTest extends BaseTest {
                                                      .accept(V2.MediaType.POST_ASSIGNMENTS))
             .andExpect(status().isOk())
             .andReturn();
-        JsonNode responseJsonNode = new ObjectMapper()
-            .readValue(result.getResponse().getContentAsString(),JsonNode.class);
+        JsonNode responseJsonNode = mapper.readValue(result.getResponse().getContentAsString(), JsonNode.class);
         assertFalse(responseJsonNode.get("roleAssignmentResponse").isEmpty());
         assertEquals(2, responseJsonNode.get("roleAssignmentResponse").size());
         assertEquals("ORGANISATION", responseJsonNode.get("roleAssignmentResponse").get(0)
@@ -447,8 +441,7 @@ public class QueryAssignmentIntegrationTest extends BaseTest {
                                                      .accept(V2.MediaType.POST_ASSIGNMENTS))
             .andExpect(status().isOk())
             .andReturn();
-        JsonNode responseJsonNode = new ObjectMapper()
-            .readValue(result.getResponse().getContentAsString(),JsonNode.class);
+        JsonNode responseJsonNode = mapper.readValue(result.getResponse().getContentAsString(), JsonNode.class);
         assertFalse(responseJsonNode.get("roleAssignmentResponse").isEmpty());
         assertEquals(3, responseJsonNode.get("roleAssignmentResponse").size());
         assertEquals("ORGANISATION", responseJsonNode.get("roleAssignmentResponse").get(0)
@@ -515,8 +508,7 @@ public class QueryAssignmentIntegrationTest extends BaseTest {
     }
 
     private void assertRoleAssignmentResponse(MvcResult result, Boolean includeLabels) throws Exception {
-        JsonNode responseJsonNode = new ObjectMapper().readValue(result.getResponse().getContentAsString(),
-                                                                 JsonNode.class);
+        JsonNode responseJsonNode = mapper.readValue(result.getResponse().getContentAsString(), JsonNode.class);
         JsonNode roleAssignmentResponse = responseJsonNode.get("roleAssignmentResponse");
 
         String[] expectedRoleTypes = {"CASE", "ORGANISATION", "CASE"};
@@ -536,7 +528,7 @@ public class QueryAssignmentIntegrationTest extends BaseTest {
     }
 
     private List<ExistingRoleAssignment> getExistingRoleAssignmentFromMvcResult(MvcResult result)
-        throws UnsupportedEncodingException, JsonProcessingException {
+        throws UnsupportedEncodingException, JacksonException {
         JsonNode jsonResponse = mapper.readValue(result.getResponse().getContentAsString(), JsonNode.class);
         assertNotNull(jsonResponse.get("roleAssignmentResponse"));
         return mapper.readValue(

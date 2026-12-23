@@ -2,7 +2,7 @@ package uk.gov.hmcts.reform.roleassignment.domain.service.common;
 
 import jakarta.persistence.EntityManager;
 import org.apache.commons.collections.CollectionUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -43,7 +43,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import static org.springframework.data.jpa.domain.Specification.where;
+import static uk.gov.hmcts.reform.roleassignment.data.RoleAssignmentEntitySpecifications.and;
+import static uk.gov.hmcts.reform.roleassignment.data.RoleAssignmentEntitySpecifications.or;
 import static uk.gov.hmcts.reform.roleassignment.data.RoleAssignmentEntitySpecifications.searchByActorIds;
 import static uk.gov.hmcts.reform.roleassignment.data.RoleAssignmentEntitySpecifications.searchByAttributes;
 import static uk.gov.hmcts.reform.roleassignment.data.RoleAssignmentEntitySpecifications.searchByAuthorisations;
@@ -177,26 +178,19 @@ public class PersistenceService {
                                                                   String direction,
                                                                   boolean existingFlag) {
 
+        Specification<RoleAssignmentEntity> querySpec = searchByActorIds(searchRequest.getActorId());
+        querySpec = and(querySpec, searchByGrantType(searchRequest.getGrantType()));
+        querySpec = and(querySpec, searchByValidDate(searchRequest.getValidAt()));
+        querySpec = and(querySpec, searchByAttributes(searchRequest.getAttributes()));
         List<String> roleTypes = addCaseTypeIfCaseIdExists(searchRequest);
+        querySpec = and(querySpec, searchByRoleType(roleTypes));
+        querySpec = and(querySpec, searchByRoleName(searchRequest.getRoleName()));
+        querySpec = and(querySpec, searchByClassification(searchRequest.getClassification()));
+        querySpec = and(querySpec, searchByRoleCategories(searchRequest.getRoleCategory()));
+        querySpec = and(querySpec, searchByAuthorisations(searchRequest.getAuthorisations()));
 
         Page<RoleAssignmentEntity> pageRoleAssignmentEntities = roleAssignmentRepository.findAll(
-            Objects.requireNonNull(Objects.requireNonNull(
-                Objects.requireNonNull(
-                    Objects.requireNonNull(
-                        Objects.requireNonNull(
-                            Objects.requireNonNull(
-                                Objects.requireNonNull(
-                                    Objects.requireNonNull(
-                                        where(
-                                            searchByActorIds(searchRequest.getActorId())))
-                                        .and(searchByGrantType(searchRequest.getGrantType())))
-                                    .and(searchByValidDate(searchRequest.getValidAt())))
-                                .and(searchByAttributes(searchRequest.getAttributes())))
-                            .and(searchByRoleType(roleTypes)))
-                        .and(searchByRoleName(searchRequest.getRoleName())))
-                    .and(searchByClassification(searchRequest.getClassification())))
-                                       .and(searchByRoleCategories(searchRequest.getRoleCategory())))
-                .and(searchByAuthorisations(searchRequest.getAuthorisations())),
+            Objects.requireNonNull(querySpec),
             createPageable(pageNumber, size, sort, direction)
         );
 
@@ -214,45 +208,58 @@ public class PersistenceService {
         Specification<RoleAssignmentEntity> finalQuery = null;
         if (CollectionUtils.isNotEmpty(multipleQueryRequest.getQueryRequests())) {
 
+            Specification<RoleAssignmentEntity> initialQuery =
+                searchByActorIds(multipleQueryRequest.getQueryRequests().get(0).getActorId());
+            initialQuery = and(initialQuery,
+                searchByGrantType(multipleQueryRequest.getQueryRequests().get(0).getGrantType()));
+            initialQuery = and(initialQuery,
+                searchByValidDate(multipleQueryRequest.getQueryRequests().get(0).getValidAt()));
+            initialQuery = and(initialQuery,
+                searchByAttributes(multipleQueryRequest.getQueryRequests().get(0).getAttributes()));
             List<String> roleTypes = addCaseTypeIfCaseIdExists(multipleQueryRequest.getQueryRequests().get(0));
-
-            Specification<RoleAssignmentEntity> initialQuery = Specification.where(
-                searchByActorIds(multipleQueryRequest.getQueryRequests().get(0).getActorId()))
-                .and(searchByGrantType(multipleQueryRequest.getQueryRequests().get(0).getGrantType()))
-                .and(searchByValidDate(multipleQueryRequest.getQueryRequests().get(0).getValidAt()))
-                .and(searchByAttributes(multipleQueryRequest.getQueryRequests().get(0).getAttributes()))
-                .and(searchByRoleType(roleTypes))
-                .and(searchByRoleName(multipleQueryRequest.getQueryRequests().get(0).getRoleName()))
-                .and(searchByClassification(multipleQueryRequest.getQueryRequests().get(0).getClassification()))
-                .and(searchByRoleCategories(multipleQueryRequest.getQueryRequests().get(0).getRoleCategory()))
-                .and(searchByAuthorisations(multipleQueryRequest.getQueryRequests().get(0).getAuthorisations()))
-                .and(searchByHasAttributes(multipleQueryRequest.getQueryRequests().get(0).getHasAttributes()))
-                .and(searchByReadOnly(multipleQueryRequest.getQueryRequests().get(0).getReadOnly()));
+            initialQuery = and(initialQuery, searchByRoleType(roleTypes));
+            initialQuery = and(initialQuery,
+                searchByRoleName(multipleQueryRequest.getQueryRequests().get(0).getRoleName()));
+            initialQuery = and(initialQuery,
+                searchByClassification(multipleQueryRequest.getQueryRequests().get(0).getClassification()));
+            initialQuery = and(initialQuery,
+                searchByRoleCategories(multipleQueryRequest.getQueryRequests().get(0).getRoleCategory()));
+            initialQuery = and(initialQuery,
+                searchByAuthorisations(multipleQueryRequest.getQueryRequests().get(0).getAuthorisations()));
+            initialQuery = and(initialQuery,
+                searchByHasAttributes(multipleQueryRequest.getQueryRequests().get(0).getHasAttributes()));
+            initialQuery = and(initialQuery,
+                searchByReadOnly(multipleQueryRequest.getQueryRequests().get(0).getReadOnly()));
 
 
             if (multipleQueryRequest.getQueryRequests().size() > 1) {
                 for (var i = 1; i < multipleQueryRequest.getQueryRequests().size(); i++) {
 
-                    List<String> roleTypesMulti = addCaseTypeIfCaseIdExists(multipleQueryRequest
-                                                                                .getQueryRequests()
-                                                                                .get(i));
+                    Specification<RoleAssignmentEntity> nextQuery =
+                        searchByActorIds(multipleQueryRequest.getQueryRequests().get(i).getActorId());
+                    nextQuery = and(nextQuery,
+                        searchByRoleName(multipleQueryRequest.getQueryRequests().get(i).getRoleName()));
+                    nextQuery = and(nextQuery,
+                        searchByHasAttributes(multipleQueryRequest.getQueryRequests().get(i).getHasAttributes()));
+                    nextQuery = and(nextQuery,
+                        searchByAuthorisations(multipleQueryRequest.getQueryRequests().get(i).getAuthorisations()));
+                    nextQuery = and(nextQuery,
+                        searchByGrantType(multipleQueryRequest.getQueryRequests().get(i).getGrantType()));
+                    nextQuery = and(nextQuery,
+                        searchByValidDate(multipleQueryRequest.getQueryRequests().get(i).getValidAt()));
+                    nextQuery = and(nextQuery,
+                        searchByAttributes(multipleQueryRequest.getQueryRequests().get(i).getAttributes()));
+                    List<String> roleTypesMulti = addCaseTypeIfCaseIdExists(
+                        multipleQueryRequest.getQueryRequests().get(i));
+                    nextQuery = and(nextQuery, searchByRoleType(roleTypesMulti));
+                    nextQuery = and(nextQuery,
+                        searchByClassification(multipleQueryRequest.getQueryRequests().get(i).getClassification()));
+                    nextQuery = and(nextQuery,
+                        searchByRoleCategories(multipleQueryRequest.getQueryRequests().get(i).getRoleCategory()));
+                    nextQuery = and(nextQuery,
+                        searchByReadOnly(multipleQueryRequest.getQueryRequests().get(i).getReadOnly()));
 
-                    finalQuery = initialQuery.or(
-                          searchByActorIds(multipleQueryRequest.getQueryRequests().get(i).getActorId())
-                           .and(searchByRoleName(multipleQueryRequest.getQueryRequests().get(i).getRoleName()))
-                           .and(searchByHasAttributes(multipleQueryRequest.getQueryRequests().get(i)
-                                                          .getHasAttributes()))
-                           .and(searchByAuthorisations(multipleQueryRequest.getQueryRequests()
-                                                           .get(i).getAuthorisations()))
-                           .and(searchByGrantType(multipleQueryRequest.getQueryRequests().get(i).getGrantType()))
-                           .and(searchByValidDate(multipleQueryRequest.getQueryRequests().get(i).getValidAt()))
-                           .and(searchByAttributes(multipleQueryRequest.getQueryRequests().get(i).getAttributes()))
-                           .and(searchByRoleType(roleTypesMulti))
-                           .and(searchByClassification(multipleQueryRequest.getQueryRequests().get(i)
-                                                           .getClassification()))
-                           .and(searchByRoleCategories(multipleQueryRequest.getQueryRequests()
-                                                           .get(i).getRoleCategory()))
-                           .and(searchByReadOnly(multipleQueryRequest.getQueryRequests().get(i).getReadOnly())));
+                    finalQuery = or(initialQuery, nextQuery);
                     initialQuery = finalQuery;
                 }
             } else {

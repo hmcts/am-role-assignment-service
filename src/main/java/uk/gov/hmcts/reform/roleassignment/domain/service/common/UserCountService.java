@@ -1,23 +1,23 @@
 package uk.gov.hmcts.reform.roleassignment.domain.service.common;
 
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectWriter;
 import com.microsoft.applicationinsights.TelemetryClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectWriter;
 import uk.gov.hmcts.reform.roleassignment.data.RoleAssignmentRepository;
+import uk.gov.hmcts.reform.roleassignment.util.JacksonUtils;
 
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.ArrayList;
 
 @Slf4j
 @Service
@@ -33,10 +33,10 @@ public class UserCountService {
     @Autowired
     private RoleAssignmentRepository roleAssignmentRepository;
 
-    public Map<String, Object> getOrgUserCount() throws JsonProcessingException {
+    public Map<String, Object> getOrgUserCount() throws JacksonException {
 
         String timestamp = LocalDateTime.now().atOffset(ZoneOffset.UTC).format(DateTimeFormatter.ISO_INSTANT);
-        ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
+        ObjectWriter ow = JacksonUtils.MAPPER.writer().withDefaultPrettyPrinter();
 
         // user count by jurisdiction
         List<RoleAssignmentRepository.JurisdictionRoleCategoryAndCount> orgUserCountByJurisdiction =
@@ -67,11 +67,11 @@ public class UserCountService {
 
     public List<Map<String, String>> getEventMapList(
         List<RoleAssignmentRepository.JurisdictionRoleCategoryNameAndCount> rows,  String timestamp)
-        throws JsonProcessingException {
+        throws JacksonException {
 
         List<String> jurisdictions = getDistinctJurisdictions(rows);
         List<Map<String, String>> eventList = new ArrayList<>();
-        ObjectWriter ow = new ObjectMapper().writer();
+        ObjectWriter ow = JacksonUtils.MAPPER.writer();
 
         for (String jurisdiction : jurisdictions) {
             List<RoleAssignmentRepository.JurisdictionRoleCategoryNameAndCount> jurisdictionRows =
