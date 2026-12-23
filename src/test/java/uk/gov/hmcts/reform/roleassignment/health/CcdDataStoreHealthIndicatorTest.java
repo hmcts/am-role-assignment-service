@@ -8,6 +8,7 @@ import org.springframework.web.client.RestTemplate;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import uk.gov.hmcts.reform.roleassignment.controller.advice.exception.ResourceNotFoundException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,7 +26,7 @@ class CcdDataStoreHealthIndicatorTest {
     void setUp() throws JacksonException {
         MockitoAnnotations.openMocks(this);
         String jsonString = "{\"status\": \"UP\"}";
-        ObjectMapper mapper = tools.jackson.databind.json.JsonMapper.builder().findAndAddModules().build();
+        ObjectMapper mapper = JsonMapper.builder().findAndAddModules().build();
         JsonNode actualObj = mapper.readTree(jsonString);
         when(restTemplate.getForObject("url" + "/health", JsonNode.class)).thenReturn(actualObj);
 

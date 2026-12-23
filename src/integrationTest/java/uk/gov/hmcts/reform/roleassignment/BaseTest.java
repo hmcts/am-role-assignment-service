@@ -3,7 +3,6 @@ package uk.gov.hmcts.reform.roleassignment;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.opentable.db.postgres.embedded.EmbeddedPostgres;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.flyway.autoconfigure.FlywayDataSource;
@@ -73,11 +72,6 @@ public abstract class BaseTest {
         if (!WIRE_MOCK_SERVER.isRunning()) {
             WIRE_MOCK_SERVER.start();
         }
-    }
-
-    @BeforeAll
-    public static void init() {
-        // mapper configured at declaration for Jackson 3 immutability
     }
 
     protected static final MediaType JSON_CONTENT_TYPE = new MediaType(

@@ -12,6 +12,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
+import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
@@ -356,8 +357,7 @@ class PersistenceServiceTest {
         ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(
             Pageable.class);
 
-        Specification<RoleAssignmentEntity> spec =
-            org.mockito.ArgumentMatchers.<Specification<RoleAssignmentEntity>>any();
+        Specification<RoleAssignmentEntity> spec = ArgumentMatchers.any();
         Pageable pageableCapture = pageableCaptor.capture();
 
         when(roleAssignmentRepository.findAll(spec, pageableCapture
@@ -407,8 +407,7 @@ class PersistenceServiceTest {
         ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(
             Pageable.class);
 
-        Specification<RoleAssignmentEntity> spec =
-            org.mockito.ArgumentMatchers.<Specification<RoleAssignmentEntity>>any();
+        Specification<RoleAssignmentEntity> spec = ArgumentMatchers.any();
         Pageable pageableCapture = pageableCaptor.capture();
 
         when(roleAssignmentRepository.findAll(spec, pageableCapture
@@ -473,8 +472,7 @@ class PersistenceServiceTest {
         ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(
             Pageable.class);
 
-        Specification<RoleAssignmentEntity> spec =
-            org.mockito.ArgumentMatchers.<Specification<RoleAssignmentEntity>>any();
+        Specification<RoleAssignmentEntity> spec = ArgumentMatchers.any();
         Pageable pageableCapture = pageableCaptor.capture();
 
         when(roleAssignmentRepository.findAll(spec, pageableCapture
@@ -515,8 +513,7 @@ class PersistenceServiceTest {
             .roleType(roleType)
             .build();
 
-        Specification<RoleAssignmentEntity> spec =
-            org.mockito.ArgumentMatchers.<Specification<RoleAssignmentEntity>>any();
+        Specification<RoleAssignmentEntity> spec = ArgumentMatchers.any();
 
         ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(
             Pageable.class);
@@ -544,8 +541,7 @@ class PersistenceServiceTest {
             .authorisations(authorisations)
             .build();
 
-        Specification<RoleAssignmentEntity> spec =
-            org.mockito.ArgumentMatchers.<Specification<RoleAssignmentEntity>>any();
+        Specification<RoleAssignmentEntity> spec = ArgumentMatchers.any();
 
         ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(
             Pageable.class);
@@ -584,8 +580,7 @@ class PersistenceServiceTest {
         ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(
             Pageable.class);
 
-        Specification<RoleAssignmentEntity> spec =
-            org.mockito.ArgumentMatchers.<Specification<RoleAssignmentEntity>>any();
+        Specification<RoleAssignmentEntity> spec = ArgumentMatchers.any();
         Pageable pageableCapture = pageableCaptor.capture();
 
         when(roleAssignmentRepository.findAll(spec, pageableCapture
@@ -696,8 +691,7 @@ class PersistenceServiceTest {
         ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(
             Pageable.class);
 
-        Specification<RoleAssignmentEntity> spec =
-            org.mockito.ArgumentMatchers.<Specification<RoleAssignmentEntity>>any();
+        Specification<RoleAssignmentEntity> spec = ArgumentMatchers.any();
         Pageable pageableCapture = pageableCaptor.capture();
 
         when(roleAssignmentRepository.findAll(spec, pageableCapture
@@ -790,8 +784,7 @@ class PersistenceServiceTest {
         ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(
             Pageable.class);
 
-        Specification<RoleAssignmentEntity> spec =
-            org.mockito.ArgumentMatchers.<Specification<RoleAssignmentEntity>>any();
+        Specification<RoleAssignmentEntity> spec = ArgumentMatchers.any();
         Pageable pageableCapture = pageableCaptor.capture();
 
         when(roleAssignmentRepository.findAll(spec, pageableCapture
@@ -857,8 +850,7 @@ class PersistenceServiceTest {
         ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(
             Pageable.class);
 
-        Specification<RoleAssignmentEntity> spec =
-            org.mockito.ArgumentMatchers.<Specification<RoleAssignmentEntity>>any();
+        Specification<RoleAssignmentEntity> spec = ArgumentMatchers.any();
         Pageable pageableCapture = pageableCaptor.capture();
 
         when(roleAssignmentRepository.findAll(spec, pageableCapture
@@ -1005,8 +997,7 @@ class PersistenceServiceTest {
         ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(
             Pageable.class);
 
-        Specification<RoleAssignmentEntity> spec =
-            org.mockito.ArgumentMatchers.<Specification<RoleAssignmentEntity>>any();
+        Specification<RoleAssignmentEntity> spec = ArgumentMatchers.any();
         Pageable pageableCapture = pageableCaptor.capture();
 
         when(roleAssignmentRepository.findAll(spec, pageableCapture
@@ -1086,8 +1077,7 @@ class PersistenceServiceTest {
         ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(
             Pageable.class);
 
-        Specification<RoleAssignmentEntity> spec =
-            org.mockito.ArgumentMatchers.<Specification<RoleAssignmentEntity>>any();
+        Specification<RoleAssignmentEntity> spec = ArgumentMatchers.any();
         Pageable pageableCapture = pageableCaptor.capture();
 
         when(roleAssignmentRepository.findAll(spec, pageableCapture

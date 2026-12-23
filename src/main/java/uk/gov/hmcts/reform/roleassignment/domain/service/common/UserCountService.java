@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectWriter;
 import uk.gov.hmcts.reform.roleassignment.data.RoleAssignmentRepository;
+import uk.gov.hmcts.reform.roleassignment.util.JacksonUtils;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -35,8 +36,7 @@ public class UserCountService {
     public Map<String, Object> getOrgUserCount() throws JacksonException {
 
         String timestamp = LocalDateTime.now().atOffset(ZoneOffset.UTC).format(DateTimeFormatter.ISO_INSTANT);
-        ObjectWriter ow = uk.gov.hmcts.reform.roleassignment.util.JacksonUtils.MAPPER
-            .writer().withDefaultPrettyPrinter();
+        ObjectWriter ow = JacksonUtils.MAPPER.writer().withDefaultPrettyPrinter();
 
         // user count by jurisdiction
         List<RoleAssignmentRepository.JurisdictionRoleCategoryAndCount> orgUserCountByJurisdiction =
@@ -71,7 +71,7 @@ public class UserCountService {
 
         List<String> jurisdictions = getDistinctJurisdictions(rows);
         List<Map<String, String>> eventList = new ArrayList<>();
-        ObjectWriter ow = uk.gov.hmcts.reform.roleassignment.util.JacksonUtils.MAPPER.writer();
+        ObjectWriter ow = JacksonUtils.MAPPER.writer();
 
         for (String jurisdiction : jurisdictions) {
             List<RoleAssignmentRepository.JurisdictionRoleCategoryNameAndCount> jurisdictionRows =
